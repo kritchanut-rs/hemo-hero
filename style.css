@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Chakra+Petch:wght@600;700&display=swap');
 :root{--r:#d62839;--rd:#a81b2b;--b:#1b3a6b;--bl:#4c7bd9;--bg:#f2f6fc;--ok:#1f9d5a;--bad:#d62839}
 *{box-sizing:border-box;margin:0}
 html{-webkit-text-size-adjust:100%}
@@ -73,3 +74,19 @@ body{background:radial-gradient(ellipse at 85% 15%,#20334d 0,transparent 45%),ra
 @media(max-width:700px){.menu-hero{grid-template-columns:1fr}.menu-art{min-height:180px;max-height:230px;order:-1}.menu-art svg.hero-art{max-width:260px}.menu-copy{gap:12px}.menu-copy .btn{max-width:none}.menu-stats div{padding:10px}.menu-stats b{font-size:1.1rem}.menu-brand{font-size:.65rem}.screen{gap:14px}.opt{min-height:62px}.menu-footer{text-align:center}}
 
 .project-credits{margin:20px 0 12px;padding:20px;border:1px solid #344968;border-radius:18px;background:#15243b;color:#f1f5ff;text-align:left}.project-credits h2{font-size:1.15rem;margin:0 0 4px;color:#f1f5ff}.project-credits p{font-size:.85rem;margin:0 0 14px;color:#a9bddb}.credits-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.credit-person{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #344968;border-radius:12px;background:#1b2d48;min-width:0}.credit-number{flex:none;color:#ff91a0;font-weight:800;font-size:1.15rem}.credit-person strong{display:block;font-size:.95rem;overflow-wrap:anywhere}.credit-person small{display:block;color:#a9bddb;font-size:.8rem;margin-top:3px}@media(max-width:600px){.credits-grid{grid-template-columns:1fr}.project-credits{padding:14px}}
+body, button, input, select, textarea {
+    font-family: 'Kanit', sans-serif !important;
+}
+
+h1, h2, h3 {
+    font-family: 'Chakra Petch', 'Kanit', sans-serif !important;
+}
+
+#s-menu h1 {
+    font-family: 'Chakra Petch', sans-serif !important;
+    font-weight: 700;
+}
+
+button {
+    font-weight: 500;
+}
