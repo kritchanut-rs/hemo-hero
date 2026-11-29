@@ -232,15 +232,16 @@ function showQ(m) {
   }
   mark();
   if (m.state === 'question') {
+    const sec = $('#' + id);
     tick = setInterval(() => {
-      const left = Math.max(0, Math.ceil(LIMIT - (now() - meta.qStart) / 1000)), t = $('#tm');
+      const left = Math.min(LIMIT, Math.max(0, Math.ceil(LIMIT - (now() - meta.qStart) / 1000))), t = sec.querySelector('#tm');
       if (t) t.textContent = left;
       if (left === 0 && isHost() && !busy) { busy = 1; act({ state: 'reveal' }); }
     }, 250);
     if (isHost() && !demo) {
       aRef = db.ref(`rooms/${room}/answers/${i}`);
       aRef.on('value', s => {
-        const n = s.numChildren(), a = $('#ac'); if (a) a.textContent = n;
+        const n = s.numChildren(), a = $('#' + qid(i) + ' #ac'); if (a) a.textContent = n;
         if (meta.state === 'question' && n > 0 && n >= Object.keys(players).length && !busy) { busy = 1; act({ state: 'reveal' }); }
       });
     }
