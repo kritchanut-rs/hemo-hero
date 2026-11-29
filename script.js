@@ -289,12 +289,30 @@ function showBoard() {
   onP = () => { const l = sorted(); $('#lb').innerHTML = rows(l, 10); $('#myrank').textContent = rank(l); };
   attachPlayers(); onP();
 }
+let revT = [];
 function showFinal() {
-  show('s-final'); clearInterval(tick);
+  show('s-final'); clearInterval(tick); revT.forEach(clearTimeout); revT = [];
+  const pod = $('#pod'), cls = ['p1', 'p2', 'p3'], medal = ['🥇', '🥈', '🥉'];
+  let built = false, done = false;
+  pod.className = 'pod'; pod.innerHTML = ''; $('#fl').innerHTML = ''; $('#fme').textContent = '';
   onP = () => {
-    const l = sorted(), t = l.slice(0, 3), cls = ['p2', 'p1', 'p3'], order = [1, 0, 2];
-    $('#pod').innerHTML = order.filter(k => t[k]).map(k => `<div class="${cls[order.indexOf(k)]}">${['🥇', '🥈', '🥉'][k]}<br>${esc(t[k].name)}<small>${t[k].score} คะแนน</small></div>`).join('');
-    $('#fl').innerHTML = rows(l, 10); $('#fme').textContent = rank(l);
+    const l = sorted(); if (!l.length) return;
+    const n = Math.min(3, l.length);
+    if (!built) {
+      built = true;
+      pod.innerHTML = [1, 0, 2].filter(k => k < n).map(k => `<div class="${cls[k]} hid" data-k="${k}"></div>`).join('');
+      const order = [2, 1, 0].filter(k => k < n);
+      order.forEach((k, i) => {
+        const delay = 1200 + i * 2000 + (i === order.length - 1 ? 800 : 0);
+        revT.push(setTimeout(() => {
+          const el = pod.querySelector(`[data-k="${k}"]`); if (el) el.classList.remove('hid');
+          if (k === 0) pod.classList.add('glow');
+          if (i === order.length - 1) revT.push(setTimeout(() => { done = true; onP && onP(); }, 900));
+        }, delay));
+      });
+    }
+    pod.querySelectorAll('[data-k]').forEach(el => { const k = +el.dataset.k; el.innerHTML = `${medal[k]}<br>${esc(l[k].name)}<small>${l[k].score} คะแนน</small>`; });
+    if (done) { $('#fl').innerHTML = rows(l, 10); $('#fme').textContent = rank(l); }
   };
   attachPlayers(); onP();
   if (!demo) localStorage.removeItem('hh');
