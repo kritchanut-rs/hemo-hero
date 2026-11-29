@@ -16,7 +16,7 @@ const FILES = {
 // 'once' = เล่นไฟล์เดียวตอนเหลือ 5 วินาที | 'tick' = เล่นทุกวินาทีตอนเหลือ 5,4,3,2,1
 const COUNTDOWN_MODE = 'once';
 const JOIN_ALL = false; // true = ผู้เล่นทุกเครื่องได้ยินเสียงเมื่อมีคนอื่นเข้าห้องด้วย (ห้องใหญ่อาจดังรัว)
-const MUSIC_VOL = 0.4, SFX_VOL = 0.9;
+const MUSIC_VOL = 0.2, SFX_VOL = 0.9;
 
 const $ = s => document.querySelector(s);
 const A = {};
