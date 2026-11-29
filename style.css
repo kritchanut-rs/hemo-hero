@@ -90,3 +90,9 @@ h1, h2, h3 {
 button {
     font-weight: 500;
 }
+
+
+/* ประกาศอันดับทีละคน 3 -> 2 -> 1 */
+.pod div{transition:opacity .7s ease,transform .7s cubic-bezier(.2,1.5,.4,1)}
+.pod .hid{opacity:0;transform:translateY(70px) scale(.85)}
+.pod.glow .p1{box-shadow:0 0 0 4px rgba(255,255,255,.35),0 0 44px rgba(240,68,96,.7)}
