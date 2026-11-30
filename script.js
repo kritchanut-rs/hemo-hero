@@ -91,7 +91,6 @@ function init() {
   return firebase.auth().signInAnonymously().then(u => { uid = u.user.uid; });
 }
 
-function save() { localStorage.setItem('hh', JSON.stringify({ room, role, name: myName })); }
 function leave() {
   resetExtra(); revT.forEach(clearTimeout);
   clearInterval(tick); clearTimeout(suspenseTimer); if(statsRef) statsRef.off(); statsRef=null; allAnswers={}; pendingAnswer=false; confidencePending=false; [pRef, aRef, mRef].forEach(r => r && r.off());
@@ -100,7 +99,7 @@ function leave() {
   show('s-menu');
 }
 function enter(code, r) {
-  room = code; role = r; mine = {}; historyReady = r === 'host'; revealKey = ''; save();
+  room = code; role = r; mine = {}; historyReady = r === 'host'; revealKey = '';
   if (r === 'player') {
     db.ref(`rooms/${room}/answers`).once('value').then(s => {
       if (room !== code) return;
@@ -142,24 +141,12 @@ async function joinRoom() {
     const ms = await db.ref(`rooms/${c}/meta`).once('value');
     if (!ms.exists()) { load(0); return toast('ไม่พบห้องนี้ ตรวจสอบรหัสอีกครั้ง'); }
     const ps = await db.ref(`rooms/${c}/players/${uid}`).once('value');
-    if (ms.val().state !== 'lobby' && !ps.exists()) { load(0); return toast('เกมเริ่มไปแล้ว เข้าห้องใหม่ไม่ได้'); }
+    if (ms.val().state !== 'lobby') { load(0); return toast('เกมเริ่มไปแล้ว เข้าห้องใหม่ไม่ได้'); }
     myScore = ps.exists() ? ps.val().score || 0 : 0; myName = n;
     if(!ps.exists()) await db.ref(`rooms/${c}/players/${uid}`).set({ name: n, score: 0 });
     load(0); enter(c, 'player');
   } catch (e) { fail(e); }
 }
-async function rejoin() {
-  const sv = JSON.parse(localStorage.getItem('hh') || 'null'); if (!sv) return;
-  load(1);
-  try {
-    await ready;
-    const ms = await db.ref(`rooms/${sv.room}/meta`).once('value');
-    if (!ms.exists()) { load(0); localStorage.removeItem('hh'); $('#rj').hidden = true; return toast('ห้องนี้ปิดไปแล้ว'); }
-    if (sv.role === 'host') { load(0); return ms.val().host === uid ? enter(sv.room, 'host') : toast('ไม่ใช่ Host ของห้องนี้'); }
-    $('#jc').value = sv.room; $('#jn').value = sv.name || ''; load(0); joinRoom();
-  } catch (e) { fail(e); }
-}
-
 // ---------- การควบคุมเกม ----------
 function act(p) {
   if (p.state === 'final' && isHost()) p.awards = assignTitles();
@@ -170,7 +157,7 @@ const A = {
   menu: leave,
   'go-create': () => show('s-create'),
   'go-join': () => show('s-join'),
-  create: createRoom, join: joinRoom, rejoin,
+  create: createRoom, join: joinRoom,
   start() { act({ state: 'pre', qi: 0 }); },
   reveal() { requestReveal(); },
   end() { if (confirm('จบเกมและแสดงผลสุดท้ายเลยหรือไม่?')) act({ state: 'final' }); },
@@ -435,13 +422,10 @@ A.story=async()=>{const canvas=$('#hh-story'),link=$('#hh-download');if(!canvas)
 function ending(el){endTimers.forEach(clearTimeout);el.innerHTML='<div class="hh-end"><div id="hh-end-content"><svg viewBox="0 0 100 100" width="140"><path d="M50 5L90 20V55Q90 80 50 97Q10 80 10 55V20Z" fill="#163d35" stroke="#57df9b"/><path d="M28 50L44 65 73 32" fill="none" stroke="#57df9b" stroke-width="8"/></svg><h1>MISSION COMPLETE</h1><h2>HEMO HERO</h2></div></div>';const content=$('#hh-end-content');endTimers=[setTimeout(()=>content.classList.add('fade'),3500),setTimeout(()=>{content.innerHTML='<h1>HEMO HERO</h1><h3>DEVELOPED BY</h3><p>นางสาว ธัญญลักษณ์ คำสวน — เลขที่ 14</p><p>นาย กรรชัย สามกรจงศิริ — เลขที่ 16</p><p>นาย ธีรภัทร พิบูลย์ — เลขที่ 27</p><p>นาย กฤชณัท ป่าทองเย็น — เลขที่ 29</p><p>ผลงานนักเรียน ม.6/5</p><p>โรงเรียนดอนเมืองทหารอากาศบำรุง</p>';content.classList.remove('fade');},5600),setTimeout(()=>content.classList.add('fade'),10500),setTimeout(()=>{el.innerHTML='<div class="hh-black"></div>';},12000)];}
 
 // ---------- เริ่มทำงาน ----------
-const pr = new URLSearchParams(location.search).get('room');
-if (pr) { $('#jc').value = pr.replace(/\D/g, '').slice(0, 6); show('s-join'); }
+localStorage.removeItem('hh');
 load(1);
 ready = Promise.resolve().then(init).then(() => {
   load(0);
-  const sv = JSON.parse(localStorage.getItem('hh') || 'null');
-  if (sv && !demo) { const b = $('#rj'); b.hidden = false; b.textContent = `กลับเข้าห้อง ${sv.room}`; }
 });
 ready.catch(fail);
 })();
