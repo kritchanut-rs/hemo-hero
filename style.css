@@ -219,3 +219,15 @@ body.hh-fullscreen .hh-phase-sub{margin:0;text-wrap:balance}
 .hh-rank-heading{display:flex;align-items:center;gap:clamp(12px,3vw,24px);margin-bottom:8px;}
 .hh-rank-heading .hh-rank-badge{width:clamp(76px,18vw,110px);height:auto;flex:none;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--rank-color) 45%,transparent));}
 .hh-rank-heading h3{color:var(--rank-color);margin:0;font-size:clamp(1rem,4vw,1.5rem);overflow-wrap:anywhere;}
+
+/* Final battle voice-led intro; original phase layout unchanged */
+.hh-phase-inner.hh-final-hidden{display:none!important}
+.hh-final-caption{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,28px);text-align:center;width:100%;font-size:clamp(1.1rem,3vw,2.5rem);color:#fff;text-shadow:0 0 24px #f43f5e80}
+.hh-final-caption strong{font-size:clamp(2rem,6vw,5rem);line-height:1.2}
+.hh-final-caption>*{opacity:0;transition:opacity .35s ease,transform .35s ease;transform:translateY(8px)}
+.hh-final-caption>span:first-child,.hh-final-caption[data-step="2"]>strong,.hh-final-caption[data-step="3"]>strong,.hh-final-caption[data-step="3"]>span:last-child{opacity:1;transform:none}
+.hh-final-impact .hh-phase-inner{animation:hhFinalShake .3s ease-out}
+.hh-final-impact::before{content:'';position:absolute;inset:0;background:#f43f5e;pointer-events:none;z-index:2;animation:hhFinalFlash .35s ease-out forwards}
+@keyframes hhFinalShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+@keyframes hhFinalFlash{from{opacity:.22}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.hh-final-impact .hh-phase-inner,.hh-final-impact::before{animation:none}.hh-final-impact::before{display:none}.hh-final-caption>*{transition:none}}
