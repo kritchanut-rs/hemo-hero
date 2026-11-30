@@ -207,3 +207,9 @@ body.hh-fullscreen .hh-phase-sub{margin:0;text-wrap:balance}
 .fb .hh-core-stats .hh-event.fail strong,.fb .hh-core-stats .hh-event.luck strong {font-size:clamp(1.15rem,3vw,1.6rem);}
 .fb .hh-risk-result.loss {color:#fb7185;} .fb .hh-risk-result.win {color:#4ade80;}
 @media(max-width:380px){.fb .hh-core-stats{grid-template-columns:1fr;}}
+
+/* Reveal: paired streak and ranking cards */
+.hh-core-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+.hh-core-stats .hh-event.streak{background:#35291c;border-color:#b77936;color:#ffb45e;}
+.hh-core-stats .hh-event.streak strong{color:#fb923c;}
+@media(max-width:380px){.hh-core-stats{grid-template-columns:repeat(2,minmax(0,1fr));}.hh-core-stats .hh-event{padding:9px 5px;}.hh-core-stats .hh-event strong{font-size:.95rem;}.hh-core-stats .hh-event span{font-size:.75rem;}}
