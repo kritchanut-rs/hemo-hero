@@ -2,16 +2,16 @@
 'use strict';
 /* ===== ตั้งค่า: แก้ชื่อไฟล์ให้ตรงกับไฟล์เสียงของคุณ ===== */
 const FILES = {
-  menu: 'sounds/menu.mp3',           // เพลง Main Menu + Lobby (วนลูป)
-  click: 'sounds/click.mp3',         // กดปุ่ม / กดตอบคำถาม
-  start: 'sounds/start.mp3',         // เริ่มเกม
-  join: 'sounds/join.mp3',           // มีคนเข้าห้อง (Host ได้ยินทุกครั้งที่มีผู้เล่นใหม่ / ผู้เล่นได้ยินตอนตัวเองเข้าห้อง)
-  correct: 'sounds/correct.mp3',     // ตอบถูก
-  wrong: 'sounds/wrong.mp3',         // ตอบผิด
-  countdown: 'sounds/countdown.mp3', // 5 วินาทีสุดท้าย
-  rank3: 'sounds/rank3.mp3',         // ประกาศอันดับ 3
-  rank2: 'sounds/rank2.mp3',         // ประกาศอันดับ 2
-  rank1: 'sounds/rank1.mp3'          // ประกาศอันดับ 1
+  menu: 'sound/menu.mp3',           // เพลง Main Menu + Lobby (วนลูป)
+  click: 'sound/click.mp3',         // กดปุ่ม / กดตอบคำถาม
+  start: 'sound/start.mp3',         // เริ่มเกม
+  join: 'sound/join.mp3',           // มีคนเข้าห้อง (Host ได้ยินทุกครั้งที่มีผู้เล่นใหม่ / ผู้เล่นได้ยินตอนตัวเองเข้าห้อง)
+  correct: 'sound/correct.mp3',     // ตอบถูก
+  wrong: 'sound/wrong.mp3',         // ตอบผิด
+  countdown: 'sound/countdown.mp3', // 5 วินาทีสุดท้าย
+  rank3: 'sound/rank3.mp3',         // ประกาศอันดับ 3
+  rank2: 'sound/rank2.mp3',         // ประกาศอันดับ 2
+  rank1: 'sound/rank1.mp3'          // ประกาศอันดับ 1
 };
 // 'once' = เล่นไฟล์เดียวตอนเหลือ 5 วินาที | 'tick' = เล่นทุกวินาทีตอนเหลือ 5,4,3,2,1
 const COUNTDOWN_MODE = 'once';
@@ -88,9 +88,18 @@ document.addEventListener('click', e => {
 }, true);
 
 /* ---- ถูก/ผิด + นับถอยหลัง ---- */
-let revealed = false, cdDone = false, lastLeft = 99;
+let revealed = false, cdDone = false, lastLeft = 99, suspenseNode = null;
 const qo = new MutationObserver(() => {
   const sec = $('#s-q.on') || $('#s-em.on'); if (!sec) return;
+  const suspense = sec.querySelector('.hh-suspense');
+  if (suspense) {
+    if (!suspenseNode) {
+      suspenseNode = suspense; stop('countdown');
+      if (!muted) { try { A.countdown.currentTime = 2 + Math.max(0, 3 - (parseInt(suspense.querySelector('#hh-count')?.textContent, 10) || 3)); safe(A.countdown.play()); } catch (e) {} }
+    }
+    return;
+  }
+  if (suspenseNode) { suspenseNode = null; stop('countdown'); }
   const ex = sec.querySelector('.expl');
   if (ex) {
     stop('countdown');
