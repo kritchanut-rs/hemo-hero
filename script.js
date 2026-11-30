@@ -57,7 +57,7 @@ const Q = [
 ];
 
 const $$ = s => [...document.querySelectorAll(s)];
-let db, uid = 'demo', demo = false, off = 0, room, role, meta, players = {}, mine = {}, myScore = 0;
+let db, uid = null, demo = false, off = 0, room, role, meta, players = {}, mine = {}, myScore = 0;
 let revealKey = '', revealLine = '', lastLines = {}, historyReady = false;
 let allAnswers = {}, statsRef, suspenseTimer, pendingAnswer = false, confidencePending = false;
 let tick, busy, onP, pRef, aRef, mRef, ready, myName = '';
@@ -83,7 +83,7 @@ function fail(e) {
 function init() {
   const c = window.FIREBASE_CONFIG;
   if (!window.firebase || !c || /YOUR_/.test(c.apiKey + c.databaseURL)) {
-    demo = true; $('#demo-badge').hidden = false; $('#demo').hidden = false; return Promise.resolve();
+    throw new Error('Firebase configuration unavailable');
   }
   firebase.initializeApp(c);
   db = firebase.database();
@@ -97,8 +97,7 @@ function leave() {
   clearInterval(tick); clearTimeout(suspenseTimer); if(statsRef) statsRef.off(); statsRef=null; allAnswers={}; pendingAnswer=false; confidencePending=false; [pRef, aRef, mRef].forEach(r => r && r.off());
   pRef = aRef = mRef = null; onP = null; room = role = meta = null; players = {}; mine = {}; myScore = 0;
   if (!demo) localStorage.removeItem('hh');
-  demo = !window.firebase || !window.FIREBASE_CONFIG || /YOUR_/.test(window.FIREBASE_CONFIG.apiKey);
-  uid = demo ? 'demo' : (originalUid||uid); $('#demo-badge').hidden=!demo; show('s-menu');
+  show('s-menu');
 }
 function enter(code, r) {
   room = code; role = r; mine = {}; historyReady = r === 'host'; revealKey = ''; save();
@@ -167,18 +166,11 @@ function act(p) {
   if (demo) { if (p.qStart) p.qStart = Date.now(); Object.assign(meta, p); render(meta); }
   else db.ref(`rooms/${room}/meta`).update(p).catch(fail);
 }
-let originalUid;
 const A = {
   menu: leave,
-  'go-create': () => demo ? toast('ยังไม่ได้ตั้งค่า Firebase ลองโหมดทดลองแทน') : show('s-create'),
-  'go-join': () => demo ? toast('ยังไม่ได้ตั้งค่า Firebase ลองโหมดทดลองแทน') : show('s-join'),
+  'go-create': () => show('s-create'),
+  'go-join': () => show('s-join'),
   create: createRoom, join: joinRoom, rejoin,
-  demo() {
-    resetExtra(); originalUid=uid; demo=true; $('#demo-badge').hidden=false;
-    historyReady = true; revealKey = ''; room = 'DEMO'; role = 'player'; uid = 'demo'; myScore = 0; mine = {}; myName = 'ผู้ทดลอง';
-    players = { demo: { name: myName, score: 0 } }; allAnswers={};
-    meta = { host: 'demo', state: 'pre', qi: 0, qStart: 0 }; render(meta);
-  },
   start() { act({ state: 'pre', qi: 0 }); },
   reveal() { requestReveal(); },
   end() { if (confirm('จบเกมและแสดงผลสุดท้ายเลยหรือไม่?')) act({ state: 'final' }); },
@@ -406,9 +398,10 @@ function ending(el){endTimers.forEach(clearTimeout);el.innerHTML='<div class="hh
 const pr = new URLSearchParams(location.search).get('room');
 if (pr) { $('#jc').value = pr.replace(/\D/g, '').slice(0, 6); show('s-join'); }
 load(1);
-ready = init().then(() => {
-  load(0); $('#demo').hidden=false;
+ready = Promise.resolve().then(init).then(() => {
+  load(0);
   const sv = JSON.parse(localStorage.getItem('hh') || 'null');
   if (sv && !demo) { const b = $('#rj'); b.hidden = false; b.textContent = `กลับเข้าห้อง ${sv.room}`; }
-}).catch(e => { fail(e); });
+});
+ready.catch(fail);
 })();
