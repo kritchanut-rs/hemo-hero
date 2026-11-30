@@ -402,11 +402,11 @@ function startFinalIntro(el){
   const caption=document.createElement('div');caption.className='hh-final-caption';
   caption.innerHTML='<span>ยินดีต้อนรับ</span><strong>“เหล่าผู้กล้า”</strong><span>สมรภูมิสุดท้ายกำลังรอพวกคุณอยู่</span>';
   phase.append(caption);original.hidden=true;original.classList.add('hh-final-hidden');
-  const audio=new Audio('sound/final_battle_epic_impact.mp3');audio.preload='auto';audio.volume=.9;
+  const audio=window.hhFinalBattleAudio;audio.pause();audio.currentTime=0;audio.muted=false;audio.volume=.9;
   const state={room,audio,raf:0};finalIntro=state;
   const start=performance.now();let playing=false, fallback=false, revealed=false;
-  audio.addEventListener('playing',()=>{playing=true;});
-  audio.addEventListener('error',()=>{fallback=true;});
+  audio.onplaying=()=>{playing=true;};
+  audio.onerror=()=>{fallback=true;};
   if(localStorage.getItem('hhMute')==='1') fallback=true;
   else audio.play().catch(()=>{fallback=true;});
   function frame(now){

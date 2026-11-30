@@ -2,6 +2,7 @@
 'use strict';
 /* ===== ตั้งค่า: แก้ชื่อไฟล์ให้ตรงกับไฟล์เสียงของคุณ ===== */
 const FILES = {
+  finalBattle: 'sound/final_battle_epic_impact.mp3',
   menu: 'sound/menu.mp3',           // เพลง Main Menu + Lobby (วนลูป)
   click: 'sound/click.mp3',         // กดปุ่ม / กดตอบคำถาม
   start: 'sound/start.mp3',         // เริ่มเกม
@@ -24,6 +25,7 @@ Object.entries(FILES).forEach(([k, f]) => {
   const a = new Audio(); a.preload = 'auto'; a.src = f; a.volume = k === 'menu' ? MUSIC_VOL : SFX_VOL; A[k] = a;
 });
 A.menu.loop = true;
+window.hhFinalBattleAudio = A.finalBattle;
 
 let prevN = -1;
 const isHostView = () => { const b = $('#startbtn'); return !!b && !b.hidden; };
@@ -44,7 +46,7 @@ function unlock() {
   if (unlocked) return;
   unlocked = true;
   Object.keys(A).forEach(k => {
-    if (k === 'menu' || k === 'click') return;
+    if (k === 'menu' || k === 'click' || k === 'finalBattle') return;
     const a = A[k]; a.muted = true;
     const p = a.play();
     if (p && p.then) p.then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; });
@@ -53,6 +55,15 @@ function unlock() {
   syncMusic();
 }
 ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, unlock, { passive: true }));
+// Retry the same media element on a trusted tap, including iOS touchend.
+let finalPrimed=false, finalPriming=false;
+function primeFinal(){
+  const a=A.finalBattle;
+  if(finalPrimed||finalPriming||document.querySelector('.hh-final-caption'))return;
+  finalPriming=true; a.muted=true;
+  a.play().then(()=>{a.pause();a.currentTime=0;finalPrimed=true;}).catch(()=>{}).finally(()=>{a.muted=false;finalPriming=false;});
+}
+['click','touchend','keydown'].forEach(ev=>document.addEventListener(ev,primeFinal,{passive:true,capture:true}));
 
 /* ---- เปลี่ยนหน้าจอ: เริ่มเกม / หยุดเพลง ---- */
 function onScreen() {
