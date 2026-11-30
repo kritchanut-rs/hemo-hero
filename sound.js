@@ -2,6 +2,7 @@
 'use strict';
 /* ===== ตั้งค่า: แก้ชื่อไฟล์ให้ตรงกับไฟล์เสียงของคุณ ===== */
 const FILES = {
+  aura: 'sound/aura_received.mp3',
   finalBattle: 'sound/final_battle_epic_impact.mp3',
   menu: 'sound/menu.mp3',           // เพลง Main Menu + Lobby (วนลูป)
   click: 'sound/click.mp3',         // กดปุ่ม / กดตอบคำถาม
@@ -32,6 +33,7 @@ const isHostView = () => { const b = $('#startbtn'); return !!b && !b.hidden; };
 let muted = localStorage.getItem('hhMute') === '1', unlocked = false, cur = null, prev = null;
 const safe = p => p && p.catch && p.catch(() => {});
 const play = k => { if (muted || !A[k]) return; try { A[k].currentTime = 0; safe(A[k].play()); } catch (e) {} };
+window.hhPlayAura = () => play('aura');
 const stop = k => { try { A[k].pause(); A[k].currentTime = 0; } catch (e) {} };
 
 /* ---- เพลง Menu / Lobby ---- */
