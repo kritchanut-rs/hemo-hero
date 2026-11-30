@@ -148,7 +148,7 @@ async function joinRoom() {
     load(0); enter(c, 'player');
   } catch (e) { fail(e); }
 }
-async function rejoin(auto = false) {
+async function rejoin() {
   const sv = JSON.parse(localStorage.getItem('hh') || 'null'); if (!sv) return;
   load(1);
   try {
@@ -156,12 +156,6 @@ async function rejoin(auto = false) {
     const ms = await db.ref(`rooms/${sv.room}/meta`).once('value');
     if (!ms.exists()) { load(0); localStorage.removeItem('hh'); $('#rj').hidden = true; return toast('ห้องนี้ปิดไปแล้ว'); }
     if (sv.role === 'host') { load(0); return ms.val().host === uid ? enter(sv.room, 'host') : toast('ไม่ใช่ Host ของห้องนี้'); }
-    if (auto === true) {
-      const ps = await db.ref(`rooms/${sv.room}/players/${uid}`).once('value');
-      if (!ps.exists()) { load(0); return toast('ไม่พบข้อมูลผู้เล่นเดิม กรุณาเข้าห้องด้วยตนเอง'); }
-      myName = ps.val().name || sv.name; myScore = ps.val().score || 0;
-      load(0); enter(sv.room, 'player'); return;
-    }
     $('#jc').value = sv.room; $('#jn').value = sv.name || ''; load(0); joinRoom();
   } catch (e) { fail(e); }
 }
@@ -447,14 +441,7 @@ load(1);
 ready = Promise.resolve().then(init).then(() => {
   load(0);
   const sv = JSON.parse(localStorage.getItem('hh') || 'null');
-  if (sv && !demo) {
-    const b = $('#rj'); b.hidden = false; b.textContent = `กลับเข้าห้อง ${sv.room}`;
-    if (sv.role === 'player' && (!pr || pr === sv.room)) {
-      load(1);
-      // Run after ready resolves; rejoin itself awaits ready.
-      setTimeout(() => rejoin(true), 0);
-    }
-  }
+  if (sv && !demo) { const b = $('#rj'); b.hidden = false; b.textContent = `กลับเข้าห้อง ${sv.room}`; }
 });
 ready.catch(fail);
 })();
