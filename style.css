@@ -213,3 +213,9 @@ body.hh-fullscreen .hh-phase-sub{margin:0;text-wrap:balance}
 .hh-core-stats .hh-event.streak{background:#35291c;border-color:#b77936;color:#ffb45e;}
 .hh-core-stats .hh-event.streak strong{color:#fb923c;}
 @media(max-width:380px){.hh-core-stats{grid-template-columns:repeat(2,minmax(0,1fr));}.hh-core-stats .hh-event{padding:9px 5px;}.hh-core-stats .hh-event strong{font-size:.95rem;}.hh-core-stats .hh-event span{font-size:.75rem;}}
+
+/* Hero Evolution badges */
+.hh-panel.hh-hero-rank{border-color:var(--rank-color);background:radial-gradient(ellipse at 15% 20%,color-mix(in srgb,var(--rank-color) 12%,transparent),transparent 65%),#101e33;}
+.hh-rank-heading{display:flex;align-items:center;gap:clamp(12px,3vw,24px);margin-bottom:8px;}
+.hh-rank-heading .hh-rank-badge{width:clamp(76px,18vw,110px);height:auto;flex:none;filter:drop-shadow(0 0 9px color-mix(in srgb,var(--rank-color) 45%,transparent));}
+.hh-rank-heading h3{color:var(--rank-color);margin:0;font-size:clamp(1rem,4vw,1.5rem);overflow-wrap:anywhere;}
